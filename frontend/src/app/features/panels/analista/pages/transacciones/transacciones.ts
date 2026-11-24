@@ -10,7 +10,7 @@ import { EmptyState } from '../../../../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../../../../shared/ui/icon/icon';
 import { Modal } from '../../../../../shared/ui/modal/modal';
 import { Paginador } from '../../../../../shared/ui/paginador/paginador';
-import { ReglasEvaluacion } from '../../compartido/reglas-evaluacion';
+import { ReglasEvaluacion, resumirReglas } from '../../compartido/reglas-evaluacion';
 
 @Component({
   selector: 'app-analista-transacciones',
@@ -115,32 +115,7 @@ export class AnalistaTransacciones {
     this.detalle.set(movimiento);
   }
 
-  reglasAprobadas(movimiento: Transaccion): number {
-    return (movimiento.reglas ?? []).filter((regla) => regla.aprobada).length;
-  }
-
-  reglasTotal(movimiento: Transaccion): number {
-    return (movimiento.reglas ?? []).length;
-  }
-
-  resumenReglas(movimiento: Transaccion): string {
-    const total = this.reglasTotal(movimiento);
-    if (total === 0) {
-      return 'Sin evaluar';
-    }
-    const aprobadas = this.reglasAprobadas(movimiento);
-    return `${aprobadas}/${total} pasan`;
-  }
-
-  resumenReglasClass(movimiento: Transaccion): string {
-    const total = this.reglasTotal(movimiento);
-    if (total === 0) {
-      return 'rule-summary';
-    }
-    return this.reglasAprobadas(movimiento) === total
-      ? 'rule-summary rule-summary--ok'
-      : 'rule-summary rule-summary--falla';
-  }
+  readonly resumirReglas = resumirReglas;
 
   tipoLabel(tipo: string): string {
     switch (tipo) {

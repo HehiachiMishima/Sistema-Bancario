@@ -93,14 +93,14 @@
               </td>
               <td class="money">{{ soles(movimiento.monto) }}</td>
               <td>
-                <span [class]="resumenReglasClass(movimiento)">
-                  @if (reglasTotal(movimiento) > 0) {
-                    <ui-icon
-                      [name]="reglasAprobadas(movimiento) === reglasTotal(movimiento) ? 'check' : 'xCircle'"
-                      [size]="14"
-                    />
+                @let resumen = resumirReglas(movimiento.reglas, 'transacciones');
+                <span class="rule-summary"
+                      [class.rule-summary--ok]="resumen.icono === 'check'"
+                      [class.rule-summary--falla]="resumen.icono === 'xCircle'">
+                  @if (resumen.icono) {
+                    <ui-icon [name]="resumen.icono" [size]="14" />
                   }
-                  {{ resumenReglas(movimiento) }}
+                  {{ resumen.texto }}
                 </span>
               </td>
               <td>
@@ -182,7 +182,7 @@
     }
 
     <h3 class="detalle-title" style="margin-top: var(--space-5)">Evaluación de reglas</h3>
-    <app-reglas-evaluacion [reglas]="movimiento.reglas || []" />
+    <app-reglas-evaluacion [reglas]="movimiento.reglas || []" [motivoRevision]="movimiento.motivoRevision" />
   }
 
   <div modal-footer class="modal-foot">

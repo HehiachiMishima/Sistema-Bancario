@@ -2,7 +2,7 @@
   <div>
     <h1 class="page-head__title">Casos</h1>
     <p class="page-head__sub">
-      Transacciones que no superaron el motor de reglas y esperan la decisión del analista.
+      Transacciones enviadas a revisión y decisiones del analista.
     </p>
   </div>
 </header>
@@ -95,14 +95,14 @@
               </td>
               <td class="money">{{ soles(caso.transaccion.monto) }}</td>
               <td>
-                <span [class]="resumenReglasClass(caso)">
-                  @if (reglasTotal(caso) > 0) {
-                    <ui-icon
-                      [name]="reglasFallidas(caso) === 0 ? 'check' : 'xCircle'"
-                      [size]="14"
-                    />
+                @let resumen = resumirReglas(caso.transaccion.reglas, 'casos');
+                <span class="rule-summary"
+                      [class.rule-summary--ok]="resumen.icono === 'check'"
+                      [class.rule-summary--falla]="resumen.icono === 'xCircle'">
+                  @if (resumen.icono) {
+                    <ui-icon [name]="resumen.icono" [size]="14" />
                   }
-                  {{ resumenReglas(caso) }}
+                  {{ resumen.texto }}
                 </span>
               </td>
               <td>
@@ -202,7 +202,7 @@
     }
 
     <h3 class="detalle-title" style="margin-top: var(--space-5)">Evaluación de reglas</h3>
-    <app-reglas-evaluacion [reglas]="caso.transaccion.reglas || []" />
+    <app-reglas-evaluacion [reglas]="caso.transaccion.reglas || []" [motivoRevision]="caso.transaccion.motivoRevision" />
   }
 
   <div modal-footer class="modal-foot">

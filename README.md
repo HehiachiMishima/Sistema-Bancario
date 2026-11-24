@@ -117,7 +117,9 @@ Crea el esquema y los datos iniciales:
 mysql -u root -p < backend/schema.sql
 ```
 
-El esquema crea la base `sistema_bancario`. Si usas otro nombre, actualiza `DB_NAME` en `backend/.env`.
+El esquema crea la base `sistema_antifraude`. Si usas otro nombre, actualiza `DB_NAME` en `backend/.env`.
+
+En una base de datos existente, aplica `backend/migraciones/primera_operacion.sql` a la base indicada por `DB_NAME` antes de desplegar esta versión. La migración permite guardar las reglas sin historial y reconoce las evaluaciones antiguas cuyo detalle ya indicaba esa situación.
 
 ### 2. Backend
 

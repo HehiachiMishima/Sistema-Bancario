@@ -16,23 +16,25 @@ import { Icon } from '../../../../shared/ui/icon/icon';
         </p>
       </div>
     } @else {
+      @if (motivoRevision()) {
+        <p><strong>Motivo de revisión</strong> · {{ motivoRevision() }}</p>
+      }
       <ul class="reglas">
         @for (regla of reglas(); track regla.regla) {
-          <li class="regla" [class.regla--falla]="!regla.aprobada">
+          <li class="regla" [class.regla--falla]="regla.aprobada === false"
+              [class.regla--sin-historial]="regla.aprobada === null">
             <span class="regla__icon">
-              <ui-icon [name]="regla.aprobada ? 'check' : 'xCircle'" [size]="16" />
+              <ui-icon [name]="regla.aprobada === null ? 'info' : (regla.aprobada ? 'check' : 'xCircle')" [size]="16" />
             </span>
             <div class="regla__text">
               <span class="regla__title">{{ regla.titulo }}</span>
-              <span class="regla__detail">{{ regla.detalle }}</span>
+              <span class="regla__detail">{{ regla.aprobada === null ? 'Sin historial para evaluar' : regla.detalle }}</span>
             </div>
-            <span
-              class="ui-badge"
-              [class.ui-badge--success]="regla.aprobada"
-              [class.ui-badge--danger]="!regla.aprobada"
-            >
-              {{ regla.aprobada ? 'Pasa' : 'No pasa' }}
-            </span>
+            @if (regla.aprobada !== null) {
+              <span class="ui-badge" [class.ui-badge--success]="regla.aprobada" [class.ui-badge--danger]="!regla.aprobada">
+                {{ regla.aprobada ? 'Pasa' : 'No pasa' }}
+              </span>
+            }
           </li>
         }
       </ul>
@@ -78,6 +80,11 @@ import { Icon } from '../../../../shared/ui/icon/icon';
     .regla--falla .regla__icon {
       background: var(--danger-soft);
       color: var(--danger);
+    }
+
+    .regla--sin-historial .regla__icon {
+      background: var(--surface);
+      color: var(--text-2);
     }
 
     .regla__text {
@@ -131,4 +138,21 @@ import { Icon } from '../../../../shared/ui/icon/icon';
 })
 export class ReglasEvaluacion {
   readonly reglas = input<ReglaEvaluada[]>([]);
+  readonly motivoRevision = input<string | null>();
+}
+
+export function resumirReglas(reglas: ReglaEvaluada[] = [], vista: 'casos' | 'transacciones') {
+  if (reglas.length === 0) {
+    return { texto: 'Sin evaluar', icono: '' };
+  }
+  const evaluadas = reglas.filter((r) => r.aprobada !== null);
+  const fallidas = evaluadas.filter((r) => r.aprobada === false).length;
+  if (evaluadas.length < reglas.length && fallidas === 0) {
+    return { texto: 'Sin historial', icono: 'info' };
+  }
+  const icono = fallidas ? 'xCircle' : 'check';
+  if (vista === 'transacciones') {
+    return { texto: `${evaluadas.length - fallidas}/${evaluadas.length} pasan`, icono };
+  }
+  return { texto: fallidas ? `${fallidas} no ${fallidas === 1 ? 'pasa' : 'pasan'}` : 'Todas pasan', icono };
 }

@@ -1,3 +1,4 @@
+-- Active: 1791152181635@@127.0.0.1@3306@sistema_antifraude
 -- ============================================================
 -- ESQUEMA: RBAC + Overrides
 -- ============================================================
@@ -21,8 +22,8 @@
 --       - No se pueden eliminar.
 --       - No se pueden renombrar, cambiar descripción ni desactivar.
 
-CREATE DATABASE IF NOT EXISTS sistema_bancario CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE sistema_bancario;
+CREATE DATABASE IF NOT EXISTS sistema_antifraude CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sistema_antifraude;
 
 SET NAMES utf8mb4;
 
@@ -237,7 +238,7 @@ CREATE TABLE IF NOT EXISTS transaccion_reglas (
     orden TINYINT NOT NULL COMMENT 'Orden de presentación: 1..4 reglas, 5 saldo.',
     regla VARCHAR(10) NOT NULL COMMENT 'R1 | R2 | R3 | R4 | SALDO.',
     titulo VARCHAR(120) NOT NULL COMMENT 'Nombre legible de la regla.',
-    aprobada BOOLEAN NOT NULL COMMENT 'TRUE = la regla pasó; FALSE = motivo de revisión.',
+    aprobada BOOLEAN NULL COMMENT 'TRUE = pasa, FALSE = falla, NULL = sin historial para evaluar.',
     detalle VARCHAR(255) NOT NULL COMMENT 'Explicación del cálculo realizado.',
     CONSTRAINT uq_transaccion_reglas_transaccion_regla UNIQUE (transaccion_id, regla),
     CONSTRAINT fk_transaccion_reglas_transaccion FOREIGN KEY (transaccion_id) REFERENCES transacciones (id) ON DELETE CASCADE

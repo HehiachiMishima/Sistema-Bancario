@@ -72,12 +72,21 @@ public interface TransaccionRepository extends JpaRepository<Transaccion, Long> 
 
     boolean existsByCuentaOrigenIdOrCuentaDestinoId(Long cuentaOrigenId, Long cuentaDestinoId);
 
-    long countByCuentaOrigenId(Long cuentaOrigenId);
+    interface HistorialAprobado {
+        long getTotal();
+        long getHaciaDestino();
+        long getDelTipo();
+        BigDecimal getPromedio();
+    }
 
-    long countByCuentaOrigenIdAndCuentaDestinoId(Long cuentaOrigenId, Long cuentaDestinoId);
-
-    long countByCuentaOrigenIdAndTipoTransaccion(Long cuentaOrigenId, String tipoTransaccion);
-
-    @Query("SELECT COALESCE(AVG(t.monto), 0) FROM Transaccion t WHERE t.cuentaOrigen.id = :cuentaOrigenId")
-    BigDecimal promedioMontoOrigen(@Param("cuentaOrigenId") Long cuentaOrigenId);
+    @Query(value = """
+            SELECT COUNT(*) AS total,
+                   COUNT(CASE WHEN cuenta_destino_id = :destino THEN 1 END) AS haciaDestino,
+                   COUNT(CASE WHEN tipo_transaccion = :tipo THEN 1 END) AS delTipo,
+                   AVG(monto) AS promedio
+            FROM transacciones
+            WHERE cuenta_origen_id = :origen AND estado = 'APROBADA'
+            """, nativeQuery = true)
+    HistorialAprobado historialAprobado(@Param("origen") Long origen,
+            @Param("destino") Long destino, @Param("tipo") String tipo);
 }

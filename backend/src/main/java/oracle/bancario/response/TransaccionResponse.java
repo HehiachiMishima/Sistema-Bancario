@@ -23,6 +23,7 @@ public record TransaccionResponse(
         BigDecimal saldoOrigenPost,
         BigDecimal saldoDestinoPost,
         String descripcion,
+        String motivoRevision,
         List<ReglaResponse> reglas,
         Long creadoPor,
         Long actualizadoPor,
@@ -32,6 +33,8 @@ public record TransaccionResponse(
     public static TransaccionResponse of(Transaccion t) {
         CuentaBancaria origen = t.getCuentaOrigen();
         CuentaBancaria destino = t.getCuentaDestino();
+        List<ReglaResponse> reglas = t.getReglas().stream().map(ReglaResponse::of).toList();
+        boolean sinHistorial = reglas.stream().anyMatch(r -> "R1".equals(r.regla()) && r.aprobada() == null);
         return new TransaccionResponse(
                 t.getId(),
                 t.getReferencia(),
@@ -47,7 +50,8 @@ public record TransaccionResponse(
                 t.getSaldoOrigenPost(),
                 t.getSaldoDestinoPost(),
                 t.getDescripcion(),
-                t.getReglas().stream().map(ReglaResponse::of).toList(),
+                sinHistorial ? "Primera operación de la cuenta" : null,
+                reglas,
                 t.getCreadoPor(),
                 t.getActualizadoPor(),
                 t.getCreadoEn(),
@@ -66,14 +70,14 @@ public record TransaccionResponse(
     public record ReglaResponse(
             String regla,
             String titulo,
-            boolean aprobada,
+            Boolean aprobada,
             String detalle) {
 
         public static ReglaResponse of(EvaluacionRegla evaluacion) {
             return new ReglaResponse(
                     evaluacion.getRegla(),
                     evaluacion.getTitulo(),
-                    Boolean.TRUE.equals(evaluacion.getAprobada()),
+                    evaluacion.getAprobada(),
                     evaluacion.getDetalle());
         }
     }

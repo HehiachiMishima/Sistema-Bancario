@@ -12,7 +12,7 @@ import { EmptyState } from '../../../../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../../../../shared/ui/icon/icon';
 import { Modal } from '../../../../../shared/ui/modal/modal';
 import { Paginador } from '../../../../../shared/ui/paginador/paginador';
-import { ReglasEvaluacion } from '../../compartido/reglas-evaluacion';
+import { ReglasEvaluacion, resumirReglas } from '../../compartido/reglas-evaluacion';
 
 interface DecisionCaso {
   caso: Caso;
@@ -165,36 +165,7 @@ export class AnalistaCasos {
     return caso.transaccion.estado === 'PENDIENTE';
   }
 
-  reglasAprobadas(caso: Caso): number {
-    return (caso.transaccion.reglas ?? []).filter((regla) => regla.aprobada).length;
-  }
-
-  reglasTotal(caso: Caso): number {
-    return (caso.transaccion.reglas ?? []).length;
-  }
-
-  reglasFallidas(caso: Caso): number {
-    return this.reglasTotal(caso) - this.reglasAprobadas(caso);
-  }
-
-  resumenReglas(caso: Caso): string {
-    const total = this.reglasTotal(caso);
-    if (total === 0) {
-      return 'Sin evaluar';
-    }
-    const fallidas = this.reglasFallidas(caso);
-    return fallidas === 0 ? 'Todas pasan' : `${fallidas} no ${fallidas === 1 ? 'pasa' : 'pasan'}`;
-  }
-
-  resumenReglasClass(caso: Caso): string {
-    const total = this.reglasTotal(caso);
-    if (total === 0) {
-      return 'rule-summary';
-    }
-    return this.reglasFallidas(caso) === 0
-      ? 'rule-summary rule-summary--ok'
-      : 'rule-summary rule-summary--falla';
-  }
+  readonly resumirReglas = resumirReglas;
 
   tipoLabel(tipo: string): string {
     switch (tipo) {

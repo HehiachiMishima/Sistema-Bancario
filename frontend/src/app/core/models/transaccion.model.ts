@@ -4,7 +4,7 @@ export type EstadoTransaccion = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
 export interface ReglaEvaluada {
   regla: string;
   titulo: string;
-  aprobada: boolean;
+  aprobada: boolean | null;
   detalle: string;
 }
 
@@ -23,6 +23,7 @@ export interface Transaccion {
   saldoOrigenPost: number | null;
   saldoDestinoPost: number | null;
   descripcion: string | null;
+  motivoRevision?: string | null;
   reglas?: ReglaEvaluada[];
   creadoPor: number;
   actualizadoPor: number;

@@ -14,9 +14,8 @@ import org.springframework.stereotype.Service;
 /**
  * Motor de reglas para movimientos entre cuentas de usuarios con rol USUARIO.
  *
- * Se evalua el historial de la cuenta origen ANTES de guardar la transaccion
- * actual. La transaccion solo se aprueba sola si pasa las cuatro reglas y el
- * saldo alcanza; en cualquier otro caso queda PENDIENTE y se abre un caso.
+ * Solo las salidas aprobadas de la cuenta origen forman su historial.
+ * Sin ellas, R1–R3 quedan sin evaluar y la operación pasa a revisión manual.
  */
 @Service
 public class ReglasService {
@@ -25,6 +24,7 @@ public class ReglasService {
     private static final BigDecimal UNO_PORCIENTO = new BigDecimal("0.01");
     private static final BigDecimal UMBRAL_MINIMO = new BigDecimal("0.01");
     private static final BigDecimal CIEN = BigDecimal.valueOf(100);
+    private static final String SIN_HISTORIAL = "Sin historial para evaluar";
 
     private final TransaccionRepository transaccionRepository;
     private final UsuarioRolRepository usuarioRolRepository;
@@ -47,36 +47,37 @@ public class ReglasService {
         Long origenId = origen.getId();
         Long destinoId = destino.getId();
         BigDecimal monto = transaccion.getMonto();
-        long total = transaccionRepository.countByCuentaOrigenId(origenId);
-        long haciaDestino = transaccionRepository.countByCuentaOrigenIdAndCuentaDestinoId(origenId, destinoId);
-        long delTipo = transaccionRepository.countByCuentaOrigenIdAndTipoTransaccion(
-                origenId, transaccion.getTipoTransaccion());
+        var historial = transaccionRepository.historialAprobado(
+                origenId, destinoId, transaccion.getTipoTransaccion());
+        long total = historial.getTotal();
+        long haciaDestino = historial.getHaciaDestino();
+        long delTipo = historial.getDelTipo();
 
         List<EvaluacionRegla> reglas = new ArrayList<>();
 
-        boolean r1 = total > 0 && haciaDestino * 5 >= total;
+        Boolean r1 = total == 0 ? null : haciaDestino * 5 >= total;
         reglas.add(regla(1, "R1", "Recurrencia hacia el destino", r1,
                 total == 0
-                        ? "La cuenta origen aun no tiene historial de movimientos."
-                        : "%d de %d movimientos del origen van a esta cuenta (%d%%).".formatted(
+                        ? SIN_HISTORIAL
+                        : "%d de %d salidas aprobadas van a esta cuenta (%d%%).".formatted(
                                 haciaDestino, total, porcentaje(haciaDestino, total))));
 
-        boolean r2 = total > 0 && delTipo * 5 >= total;
+        Boolean r2 = total == 0 ? null : delTipo * 5 >= total;
         reglas.add(regla(2, "R2", "Recurrencia del tipo", r2,
                 total == 0
-                        ? "La cuenta origen aun no tiene historial de movimientos."
-                        : "%d de %d movimientos del origen son %s (%d%%).".formatted(
+                        ? SIN_HISTORIAL
+                        : "%d de %d salidas aprobadas son %s (%d%%).".formatted(
                                 delTipo, total, tipoLegible(transaccion.getTipoTransaccion()),
                                 porcentaje(delTipo, total))));
 
         BigDecimal promedio = total == 0
                 ? BigDecimal.ZERO
-                : transaccionRepository.promedioMontoOrigen(origenId).setScale(2, RoundingMode.HALF_UP);
+                : historial.getPromedio().setScale(2, RoundingMode.HALF_UP);
         BigDecimal limite = promedio.multiply(FACTOR_MONTO).setScale(2, RoundingMode.HALF_UP);
-        boolean r3 = total > 0 && monto.compareTo(limite) <= 0;
+        Boolean r3 = total == 0 ? null : monto.compareTo(limite) <= 0;
         reglas.add(regla(3, "R3", "Monto vs promedio", r3,
                 total == 0
-                        ? "La cuenta origen aun no tiene historial de montos."
+                        ? SIN_HISTORIAL
                         : "Monto %s frente al limite %s (promedio %s x 2.5).".formatted(
                                 monto, limite, promedio)));
 
@@ -98,7 +99,7 @@ public class ReglasService {
                     "El saldo %s no cubre el monto %s.".formatted(saldo, monto)));
         }
 
-        boolean aprobada = r1 && r2 && r3 && r4 && saldoSuficiente;
+        boolean aprobada = reglas.stream().allMatch(regla -> Boolean.TRUE.equals(regla.getAprobada()));
         return new Resultado(true, aprobada, reglas);
     }
 
@@ -115,7 +116,7 @@ public class ReglasService {
                 && usuarioRolRepository.tieneRol(destino.getUsuario().getId(), "USUARIO");
     }
 
-    private EvaluacionRegla regla(int orden, String codigo, String titulo, boolean aprobada, String detalle) {
+    private EvaluacionRegla regla(int orden, String codigo, String titulo, Boolean aprobada, String detalle) {
         EvaluacionRegla regla = new EvaluacionRegla();
         regla.setOrden(orden);
         regla.setRegla(codigo);

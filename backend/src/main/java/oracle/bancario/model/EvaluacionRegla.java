@@ -37,7 +37,8 @@ public class EvaluacionRegla {
     @Column(name = "titulo", nullable = false, length = 120)
     private String titulo;
 
-    @Column(name = "aprobada", nullable = false)
+    /** Null cuando falta historial para evaluar la regla. */
+    @Column(name = "aprobada")
     private Boolean aprobada;
 
     @Column(name = "detalle", nullable = false, length = 255)

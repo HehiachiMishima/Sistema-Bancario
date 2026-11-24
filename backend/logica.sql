@@ -1,4 +1,4 @@
--- Active: 1791152181635@@127.0.0.1@3306@sistema_bancario
+-- Active: 1791152181635@@127.0.0.1@3306@sistema_antifraude
 -- ============================================================
 -- 7) cuentas_bancarias
 -- ============================================================
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS transaccion_reglas (
     orden TINYINT NOT NULL COMMENT 'Orden de presentación: 1..4 reglas, 5 saldo.',
     regla VARCHAR(10) NOT NULL COMMENT 'R1 | R2 | R3 | R4 | SALDO.',
     titulo VARCHAR(120) NOT NULL COMMENT 'Nombre legible de la regla.',
-    aprobada BOOLEAN NOT NULL COMMENT 'TRUE = la regla pasó; FALSE = motivo de revisión.',
+    aprobada BOOLEAN NULL COMMENT 'TRUE = pasa, FALSE = falla, NULL = sin historial para evaluar.',
     detalle VARCHAR(255) NOT NULL COMMENT 'Explicación del cálculo realizado.',
     CONSTRAINT uq_transaccion_reglas_transaccion_regla UNIQUE (transaccion_id, regla),
     CONSTRAINT fk_transaccion_reglas_transaccion FOREIGN KEY (transaccion_id) REFERENCES transacciones (id) ON DELETE CASCADE
