@@ -1,0 +1,18 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: DELETE /api/permisos/{id}
+A -> A: Validar sesión y permisos
+A -> S: eliminar
+S -> D: Eliminar registro · Permisos
+D --> S: Resultado de datos
+S --> A: Void
+A --> U: Respuesta JSON
+@enduml

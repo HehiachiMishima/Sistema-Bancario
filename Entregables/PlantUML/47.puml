@@ -1,0 +1,18 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: GET /api/analista/dashboard
+A -> A: Validar sesión y permisos
+A -> S: dashboard
+S -> D: Consultar tablero · Revisión de casos
+D --> S: Resultado de datos
+S --> A: AnalistaDashboardResponse
+A --> U: Respuesta JSON
+@enduml

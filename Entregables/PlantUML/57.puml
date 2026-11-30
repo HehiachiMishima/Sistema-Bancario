@@ -1,0 +1,30 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: POST /api/transacciones
+A -> A: Validar sesión y permisos
+A -> S: crear
+S -> D: Consultar cuentas e historial aprobado
+alt Depósito o retiro
+S -> S: Confirmar contraseña
+S -> D: Aplicar saldos y guardar movimiento
+else Transferencia o pago evaluable
+S -> S: Evaluar R1 a R4 y saldo
+alt Todas pasan
+S -> D: Aprobar y aplicar saldos
+else Falta historial o requiere revisión
+S -> D: Guardar pendiente y abrir caso
+end
+else Fuera del alcance del motor
+S -> D: Guardar pendiente y abrir caso
+end
+S --> A: TransaccionResponse
+A --> U: Respuesta JSON
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: POST /api/auth/login
+A -> S: login
+S -> D: Consultar identidad y autorización
+S -> S: Verificar contraseña y emitir JWT
+S --> A: AuthResponse
+A --> U: Respuesta JSON
+@enduml

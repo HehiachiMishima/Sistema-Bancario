@@ -1,0 +1,18 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: PUT /api/usuarios/{usuarioId}/permisos
+A -> A: Validar sesión y permisos
+A -> S: otorgar
+S -> D: Registrar concesión o denegación · Permisos individuales
+D --> S: Resultado de datos
+S --> A: UsuarioPermisoResponse
+A --> U: Respuesta JSON
+@enduml

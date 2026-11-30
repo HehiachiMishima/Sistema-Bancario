@@ -1,0 +1,18 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: GET /api/permisos/{permisoId}/roles
+A -> A: Validar sesión y permisos
+A -> S: listarPorPermiso
+S -> D: Consultar roles con el permiso · Permisos del rol
+D --> S: Resultado de datos
+S --> A: List de RolResponse
+A --> U: Respuesta JSON
+@enduml

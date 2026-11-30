@@ -1,0 +1,18 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: GET /api/usuarios/resumen
+A -> A: Validar sesión y permisos
+A -> S: resumen
+S -> D: Consultar resumen · Usuarios
+D --> S: Resultado de datos
+S --> A: List de UsuarioResumenResponse
+A --> U: Respuesta JSON
+@enduml

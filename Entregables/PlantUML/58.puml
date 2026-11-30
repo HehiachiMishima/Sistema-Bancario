@@ -1,0 +1,23 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: PUT /api/transacciones/{id}
+A -> A: Validar sesión y permisos
+A -> S: actualizar
+S -> D: Leer movimiento y bloquear cuentas
+alt Aprobar una pendiente
+S -> D: Verificar fondos y aplicar cargo y abono
+else Rechazar una pendiente
+S -> S: Conservar saldos
+end
+S -> D: Guardar estado y sincronizar caso
+S --> A: TransaccionResponse
+A --> U: Respuesta JSON
+@enduml

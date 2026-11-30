@@ -1,0 +1,19 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Usuario" as U
+participant "Sistema bancario" as A
+database "MySQL" as D
+U -> A: Seleccionar pago e ingresar destino
+A -> D: Consultar recurrencia de pagos y destino
+A -> A: Evaluar monto, vaciado y saldo
+alt Evaluación favorable
+A -> D: Aplicar pago
+else Requiere revisión
+A -> D: Abrir caso y guardar pendiente
+end
+A --> U: Resultado del movimiento
+@enduml

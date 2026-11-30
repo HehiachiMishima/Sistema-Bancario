@@ -1,0 +1,14 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Usuario" as U
+participant "Sistema bancario" as A
+database "MySQL" as D
+U -> A: Seleccionar destino e importe
+U -> A: Confirmar contraseña
+A -> D: Acreditar saldo y guardar depósito aprobado
+A --> U: Resultado del movimiento
+@enduml

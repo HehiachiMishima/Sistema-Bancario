@@ -1,0 +1,11 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+U -> A: GET /api/health
+A --> U: HTTP 204
+@enduml

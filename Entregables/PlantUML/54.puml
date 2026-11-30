@@ -1,0 +1,18 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Solicitante" as U
+participant "API REST" as A
+participant "Servicio" as S
+database "MySQL" as D
+U -> A: PATCH /api/cuentas/{id}/activo
+A -> A: Validar sesión y permisos
+A -> S: cambiarActivo
+S -> D: Cambiar estado activo · Cuentas
+D --> S: Resultado de datos
+S --> A: CuentaResponse
+A --> U: Respuesta JSON
+@enduml

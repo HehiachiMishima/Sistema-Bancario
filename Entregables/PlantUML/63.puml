@@ -1,0 +1,20 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+hide footbox
+autonumber
+actor "Usuario" as U
+participant "Sistema bancario" as A
+database "MySQL" as D
+U -> A: Indicar origen, destino e importe
+A -> D: Consultar salidas aprobadas
+alt Primera operación
+A -> D: Guardar pendiente y abrir caso
+else Historial y reglas favorables
+A -> D: Debitar origen y abonar destino
+else Alerta
+A -> D: Guardar pendiente y abrir caso
+end
+A --> U: Resultado del movimiento
+@enduml
